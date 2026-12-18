@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recursos oficiales — La Red de Políticas Públicas</title>
+
+<!-- ============================================================
+     MAPA DE RECURSOS OFICIALES — La Red de Políticas Públicas
+     Página única, sin compilación. Misma estética que la Calculadora.
+
+     Dos formas de abrirla:
+     - Suelta:      https://<dirección>/                → con franja legal, encabezado y pie.
+     - En el asistente: https://<dirección>/?origen=asistente&perfil=voluntario
+                    → sin encabezado ni pie, con «Volver a la conversación».
+     perfil = voluntario | funcionario | publico (sin perfil: público general).
+
+     Para cambiar recursos: editar solo el bloque «DATOS» del script, al final.
+     ============================================================ -->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --naranja:        #E8752A;   /* color principal de la Red */
+    --naranja-texto:  #B4561A;   /* naranja para títulos y botones (contraste suficiente) */
+    --enlace:         #93450F;   /* enlaces */
+    --tinta:          #33312E;
+    --tinta-suave:    #6a6862;
+    --papel:          #ffffff;
+    --papel-alt:      #f7f5f1;
+    --linea:          #e4e0d8;
+    --linea-suave:    #efebe4;
+    --borde-control:  #8f8a80;
+    --gris-oscuro:    #2E2E2E;
+    --amarillo:       #F5B335;
+    --serif: "Bitter", Georgia, "Times New Roman", serif;
+    --sans:  "Nunito Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
+    --radio: 10px;
+    color-scheme: light;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--papel-alt);
+    color: var(--tinta);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--enlace); }
+  button { font: inherit; }
+  :focus-visible { outline: 3px solid var(--naranja); outline-offset: 2px; }
+
+  /* ---------- Franja legal, encabezado y pie (solo en la página suelta) ---------- */
+  .legal-top {
+    background: var(--gris-oscuro); color: #f2efe9;
+    font-size: .74rem; line-height: 1.45; text-align: center; padding: .55rem 1rem;
+  }
+  .cabecera {
+    background: var(--papel); border-bottom: 3px solid var(--naranja);
+    padding: 1.2rem 1rem; text-align: center;
+  }
+  .logo { display: inline-block; line-height: 0; text-decoration: none; }
+  .logo img { width: 260px; max-width: 72vw; height: auto; display: block; }
+  .logo-texto {
+    display: inline-block; line-height: 1.2;
+    font-family: var(--serif); font-weight: 700; font-size: 1.35rem; color: var(--tinta);
+  }
+  footer {
+    background: var(--gris-oscuro); color: #d8d3c8;
+    margin-top: 2.5rem; padding: 1.8rem 1.15rem 2.2rem; font-size: .82rem; line-height: 1.55;
+  }
+  .foot-envoltura { max-width: 760px; margin: 0 auto; }
+  footer .legal { margin: 0 0 1rem; }
+  footer .legal b { color: #fff; font-weight: 700; }
+  footer .distinciones { border-top: 1px solid rgba(255,255,255,.15); padding-top: 1rem; color: #b8b3a8; }
+  footer .distinciones .t { font-weight: 700; color: var(--amarillo); display: block; margin-bottom: .3rem; }
+  footer a { color: var(--amarillo); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  /* ---------- Modo incrustado en el asistente ---------- */
+  .volver { display: none; }
+  .incrustada .legal-top, .incrustada .cabecera, .incrustada footer { display: none; }
+  .incrustada .volver { display: inline-flex; }
+
+  /* ---------- Contenido ---------- */
+  main { max-width: 760px; margin: 0 auto; padding: 1.4rem 1rem 3.5rem; }
+  .volver {
+    align-items: center; min-height: 44px; padding: 0; margin-bottom: .25rem;
+    background: none; border: 0; cursor: pointer;
+    font-size: .9rem; font-weight: 700; color: var(--enlace);
+  }
+  h1 {
+    font-family: var(--serif); font-weight: 700; font-size: 1.9rem; line-height: 1.2;
+    color: var(--naranja-texto); margin: .2rem 0 .9rem;
+  }
+  h2 {
+    font-family: var(--serif); font-weight: 700; font-size: 1.25rem; line-height: 1.3; margin: 0;
+  }
+
+  .perfiles { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 1.4rem; }
+  .perfiles .rotulo { font-size: .95rem; font-weight: 700; margin-right: 4px; }
+  .perfil {
+    min-height: 44px; padding: 0 16px; border-radius: 999px; cursor: pointer;
+    font-size: .95rem; font-weight: 600;
+    border: 1.5px solid var(--borde-control); background: var(--papel); color: var(--tinta);
+  }
+  .perfil[aria-pressed="true"] { background: var(--naranja-texto); border-color: var(--naranja-texto); color: #fff; font-weight: 700; }
+
+  .buscar label { display: block; font-weight: 700; font-size: .95rem; margin-bottom: 6px; }
+  .buscar input {
+    width: 100%; font: inherit; font-size: 1rem; padding: 10px 14px; min-height: 48px;
+    border: 1.5px solid var(--borde-control); border-radius: 8px; background: var(--papel); color: var(--tinta);
+  }
+  .buscar input:focus { outline: none; border-color: var(--naranja); box-shadow: 0 0 0 3px rgba(232,117,42,.25); }
+
+  .seccion { margin-top: 1.75rem; }
+  .fila-titulo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin: 1.75rem 0 .6rem; }
+  .boton-texto {
+    min-height: 44px; padding: 0 4px; background: none; border: 0; cursor: pointer;
+    font-size: .9rem; font-weight: 700; color: var(--enlace);
+  }
+
+  .empezar { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: .75rem; }
+  .tarjeta-empezar {
+    display: flex; flex-direction: column; gap: 8px; padding: 16px;
+    background: var(--papel); border: 1px solid var(--linea); border-radius: var(--radio);
+    text-decoration: none; color: var(--tinta);
+  }
+  .tarjeta-empezar:hover { border-color: var(--naranja); }
+  .tarjeta-empezar .titulo { font-weight: 700; font-size: .95rem; line-height: 1.35; color: var(--enlace); }
+  .tarjeta-empezar .por { font-size: .875rem; line-height: 1.4; color: var(--tinta-suave); }
+
+  .tema { background: var(--papel); border: 1px solid var(--linea); border-radius: var(--radio); margin-bottom: 10px; }
+  .tema h3 { margin: 0; }
+  .tema-boton {
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 14px 18px; min-height: 56px; background: none; border: 0; border-radius: var(--radio);
+    cursor: pointer; text-align: left; color: var(--tinta);
+  }
+  .tema-boton .nombre { font-family: var(--serif); font-weight: 700; font-size: 1.1rem; line-height: 1.3; }
+  .tema-boton .cuenta { display: flex; align-items: center; gap: 8px; font-size: .8rem; font-weight: 600; color: var(--tinta-suave); white-space: nowrap; }
+  .tema-boton svg { flex: none; transition: transform .15s; }
+  .tema-boton[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .tema-cuerpo { padding: 0 18px 14px; }
+  .tema-cuerpo .desc { margin: 0; font-size: .875rem; color: var(--tinta-suave); }
+  .ver-web { display: inline-flex; align-items: center; min-height: 40px; font-size: .875rem; font-weight: 700; }
+  .grupo { margin: .75rem 0 0; font-size: .75rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--tinta-suave); }
+
+  .lista { list-style: none; margin: 0; padding: 0; }
+  .lista li { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; border-top: 1px solid var(--linea-suave); }
+  .lista li:first-child { border-top: 0; }
+  .lista .cuerpo { flex: 1; min-width: 0; }
+  .lista .recurso { font-weight: 600; text-decoration: none; line-height: 1.4; }
+  .lista .recurso:hover { text-decoration: underline; }
+  .lista .tambien { font-size: .8rem; color: var(--tinta-suave); margin-top: 2px; }
+  .lista .materiales { display: inline-block; margin-top: 2px; font-size: .8rem; font-weight: 700; }
+  .bloque-lista { padding: 4px 18px; background: var(--papel); border: 1px solid var(--linea); border-radius: var(--radio); }
+  .bloque .desc { margin: 4px 0 10px; font-size: .875rem; color: var(--tinta-suave); }
+  .etiqueta-vol { font-size: .75rem; font-weight: 700; padding: 4px 8px; border-radius: 999px; background: #FBEEE3; color: #8A4012; }
+  .sin-resultados { background: var(--papel); border: 1px solid var(--linea); border-radius: var(--radio); padding: 16px; margin: 0; }
+
+  /* Etiquetas de formato */
+  .tag {
+    flex: none; align-self: flex-start; display: inline-block; min-width: 78px; text-align: center;
+    font-size: .75rem; font-weight: 700; line-height: 1; padding: 6px 8px; border-radius: 999px; margin-top: 1px;
+  }
+  .tag-L { background: #FBEEE3; color: #8A4012; }
+  .tag-V { background: #E3ECF6; color: #1D4A73; }
+  .tag-E { background: #ECE6F4; color: #4A2D78; }
+  .tag-D { background: #E3F1E8; color: #1D5937; }
+  .tag-P { background: #EFEDE8; color: #46443F; }
+  .tag-C { background: #FDF0D2; color: #674600; }
+  .tag-X { background: #DDF0F0; color: #135858; }
+
+  .oculto { display: none !important; }
+</style>
+</head>
+<body>
+
+  <div class="legal-top">
+    Personería Jurídica 256-20 · Programa de Equilibrio Poblacional de caninos y felinos (P.E.P.)<br>
+    Registrado bajo el Legajo N°: RL-2022-67953634-APN-DNDA#MJ — Dirección Nacional del Derecho de Autor, Ministerio de Justicia de la Nación
+  </div>
+
+  <header class="cabecera">
+    <!-- LOGO: para usar el logo oficial, reemplazar la línea <span class="logo-texto">…</span>
+         por la línea <img …> del logo de la Calculadora de castraciones. -->
+    <a class="logo" href="https://www.redpoliticaspublicas.org" target="_blank" rel="noopener">
+      <span class="logo-texto">La Red de Políticas Públicas</span>
+    </a>
+  </header>
+
+  <main>
+    <button type="button" class="volver" id="volver">← Volver a la conversación</button>
+    <h1>Recursos oficiales</h1>
+
+    <div class="perfiles" role="group" aria-label="Ver el material para">
+      <span class="rotulo">Ver el material para:</span>
+      <button type="button" class="perfil" data-perfil="voluntario" aria-pressed="false">Voluntario</button>
+      <button type="button" class="perfil" data-perfil="funcionario" aria-pressed="false">Funcionario</button>
+      <button type="button" class="perfil" data-perfil="publico" aria-pressed="false">Público general</button>
+    </div>
+
+    <div class="buscar">
+      <label for="buscar">Buscar por título</label>
+      <input id="buscar" type="search" placeholder="Ej.: ordenanza, castración temprana, TNR" autocomplete="off">
+    </div>
+
+    <section class="seccion" id="seccion-empezar" aria-labelledby="t-empezar">
+      <h2 id="t-empezar">Empezar por acá</h2>
+      <div class="empezar" id="empezar"></div>
+    </section>
+
+    <div class="fila-titulo">
+      <h2 id="t-lista">Por tema</h2>
+      <button type="button" class="boton-texto" id="alternar-todo">Abrir todos</button>
+    </div>
+    <p class="sin-resultados oculto" id="sin-resultados">No hay recursos con ese título. Probar con otra palabra.</p>
+    <div id="temas"></div>
+    <div id="bloques"></div>
+  </main>
+
+  <footer>
+    <div class="foot-envoltura">
+      <p class="legal">
+        <b>La Red de Políticas Públicas</b> asesora a Municipios y Comunas para la implementación del Programa de Equilibrio Poblacional de perros y gatos.<br>
+        Personería Jurídica 256-20 · Legajo N° RL-2022-67953634-APN-DNDA#MJ (Dirección Nacional del Derecho de Autor, Ministerio de Justicia de la Nación).<br>
+        <a href="https://www.redpoliticaspublicas.org" target="_blank" rel="noopener">www.redpoliticaspublicas.org</a>
+      </p>
+      <div class="distinciones">
+        <span class="t">Distinciones</span>
+        Diploma de Honor del Senado de la Nación · Diploma de Honor de la Legislatura de la Provincia · Premio al Mérito de la Legislatura de Río Negro.
+      </div>
+    </div>
+  </footer>
+
+<script>
+(function () {
+  /* ============================================================
+     DATOS — lo único que hay que editar para cambiar recursos.
+     R('Título visible', 'URL', 'formato', { opciones })
+     Formatos: L Leer · V Ver · E Escuchar · D Editable · P Página · C Carpeta · X Planilla
+     Opciones: { mat: 'URL' } enlace de materiales de un video.
+     tam(RECURSO, 'Tema') muestra el mismo recurso en otro tema con «También en».
+     Fuente: claude/CLASIFICACION_RECURSOS_2026-12-17.md (Proyecto ASISTENTE RED).
+     ============================================================ */
+  var W = 'https://redpoliticaspublicas.org/';
+  var G = W + 'guias/';
+  var SP = 'https://open.spotify.com/episode/';
+  var YT = 'https://www.youtube.com/watch?v=';
+  var DF = 'https://drive.google.com/drive/folders/';
+  var DD = 'https://drive.google.com/file/d/';
+
+  function R(t, u, f, o) { var r = { t: t, u: u, f: f }; if (o) { for (var k in o) { r[k] = o[k]; } } return r; }
+  function tam(r, txt) { var c = {}; for (var k in r) { c[k] = r[k]; } c.tam = txt; return c; }
+
+  var SINTESIS = R('Programa de Equilibrio Poblacional de perros y gatos', G + 'sintesis-programa.pdf', 'L');
+  var CARACT = R('Características del PEP - Pilar Programático y Educativo', G + 'ampliacion-pep.pdf', 'L');
+  var RAZONES = R('Razones por las cuales los municipios deben implementar el Programa / Impacto en la salud pública y ambiental / Limitaciones de los colegios profesionales', G + 'razones-programa.pdf', 'L');
+  var CONVOC = R('Convocatoria: ¿Cómo lograr la convocatoria necesaria en el servicio de castraciones?', W + 'convocatoria/', 'P');
+  var CASOS = R('Casos de municipios con la ordenanza modelo sancionada', W + 'ordenanzas/', 'P');
+  var TASA = R('Comunicado de cobro de la tasa', G + 'comunicado-tasa.docx', 'D');
+  var DERECHO = R('Equilibrio poblacional como derecho social prioritario', G + 'derecho-social.pdf', 'L');
+  var MARCOSF = R('Marco legal en la provincia de Santa Fe', W + 'manuales/legal/marco-legal-santafe/', 'P');
+  var PERPETUAR = R('Cómo perpetuar la sobrepoblación de perros y gatos: convenios con colegios de veterinarios', G + 'perpetuar-sobrepoblacion.pdf', 'L');
+  var PROTOCOLO = R('Protocolo operativo', G + 'protocolo-quirurgico.pdf', 'L');
+  var TNR = R('TNR: Caninos y felinos asilvestrados', W + 'tnr/', 'P');
+  var MIENTRAS = R('El Mientras Tanto', G + 'mientras-tanto.pdf', 'L');
+  var VIDEDU = R('Educación en el servicio público de castraciones', 'https://youtu.be/qAdrs7_9h7I', 'V');
+  var EP4 = R('Episodio 4: El Programa de Equilibrio Poblacional de perros y gatos', SP + '03ZFNxbG0pnKmjv5uzI00Z', 'E');
+
+  var TEMAS = [
+    { id: 'programa', titulo: 'Planificación del Programa', web: W + 'manuales/planprograma/', desc: 'Qué es el Programa, por qué implementarlo y cómo planificarlo en cada localidad.', items: [
+      SINTESIS, CARACT,
+      R('Programa de Equilibrio Poblacional de perros y gatos – Salud pública humana, animal y ambiental', G + 'plan-equilibrio.pdf', 'L'),
+      R('Impacto de la sobrepoblación de perros y gatos en la salud comunitaria', G + 'impacto-salud-comunitaria.pdf', 'L'),
+      R('El control poblacional de perros y gatos como medida crucial en la prevención de las parasitosis', G + 'control-parasitosis.pdf', 'L'),
+      R('Estudio transversal de las parasitosis intestinales en poblaciones infantiles de Argentina', G + 'parasitosis-intestinales-infantiles.pdf', 'L'),
+      R('La importancia de la dirección / coordinación política en la gestión en los programas municipales de equilibrio poblacional de perros y gatos', G + 'direccion-politica.pdf', 'L'),
+      tam(CONVOC, 'Difusión del servicio'),
+      tam(CASOS, 'Planificación legal'),
+      R('Cálculo del costo de los insumos para las castraciones', G + 'costo-castraciones.xlsx', 'X'),
+      tam(TASA, 'Planificación legal'),
+      R('¿Qué es el P.E.P.?', W + 'el-pep/', 'P'),
+      VIDEDU,
+      R('Videos de la Red sobre el Programa (material de archivo)', DF + '0B0JcD8ceoy-AfkdhWDY2ZDE5N0dLdDdZWjRZWXNQTURDVHVNNUZsQnMyb0xpUkp3akRBRkU?resourcekey=0-NmwyYN27srOP85mI0TNujw', 'C', { k: 'vid' }),
+      R('Todos los episodios del podcast Animaladas', 'https://open.spotify.com/show/7nbHxo14wZrSk6pC0DtpG7', 'E'),
+      R('Episodio 3: Equilibrio poblacional de perros y gatos', SP + '611GwNRFoMUVvQ6oibEtcp', 'E'),
+      EP4,
+      R('Episodio 5: Castrar masivamente', SP + '6r8ctrRz87Nbk961WRyX1t', 'E'),
+      R('Episodio 6: Sistematicidad', SP + '0wzjOyL7Ay0dhnaSPFwX6C', 'E'),
+      R('Episodio 7: Gratuidad', SP + '1R4wou8uOaN5MVNxMMQELB', 'E'),
+      R('Episodio 9: Un servicio no excluyente', SP + '7HsGVt16IVhtIT7TV0nJCU', 'E'),
+      R('Episodio 10: Un servicio extendido', SP + '1K0vjn2BJGXN2afRos7MI1', 'E')
+    ] },
+    { id: 'legal', titulo: 'Planificación legal', web: W + 'manuales/legal/', desc: 'Modelos de ordenanza y decreto, leyes provinciales y fundamentos legales, para adaptar a cada localidad o provincia.', items: [
+      R('Modelo de ordenanza de equilibrio poblacional de perros y gatos', G + 'ordenanza-equilibrio.docx', 'D'),
+      R('Proyecto de ordenanza: Prohibición de criaderos de perros y gatos', G + 'PROY-ORD-PROHIBICION-CRIADEROS.pdf', 'L'),
+      tam(DERECHO, 'Presiones corporativas y responsabilidad del Estado'),
+      R('Modelo de decreto: trabajo colaborativo municipio–voluntariado', G + 'trabajo-colaborativo.docx', 'D'),
+      tam(TASA, 'Planificación del Programa'),
+      tam(CASOS, 'Planificación del Programa'),
+      tam(MARCOSF, 'Presiones corporativas y responsabilidad del Estado'),
+      R('Ley provincial 13.383 de Santa Fe', G + 'ley-13383.pdf', 'L'),
+      R('Ley provincial 655 de Chubut', G + 'ley-655.pdf', 'L'),
+      R('Ley provincial 13.879 de Buenos Aires', 'https://normas.gba.gob.ar/documentos/BK86vtoV.html', 'P'),
+      R('Episodio 12: ¡Tiene que ser ley!', SP + '58najhL45r0zpKFu2RAy0M', 'E')
+    ] },
+    { id: 'presiones', titulo: 'Presiones corporativas y responsabilidad del Estado', web: W + 'manuales/presiones/', desc: 'Respuestas a las objeciones del Colegio de Veterinarios y obligaciones del Estado como autoridad de aplicación.', items: [
+      RAZONES,
+      R('Asesoramiento legal para la implementación de políticas públicas', G + 'improcedencia-colegio.pdf', 'L'),
+      R('Limitaciones de los colegios profesionales sobre las políticas públicas. Ejemplo: provincia de Santa Fe', G + 'limitaciones-colegios.pdf', 'L'),
+      R('Funciones y razón de existir de los colegios profesionales', G + 'funciones-colegios.pdf', 'L'),
+      tam(PERPETUAR, 'Planificación técnica'),
+      tam(DERECHO, 'Planificación legal'),
+      R('Modelo de descargo para veterinarios del servicio público', G + 'descargo-colegio.docx', 'D'),
+      R('Testimonios médicos de miembros de la Red', G + 'testimonios-medicos.pdf', 'L'),
+      tam(MARCOSF, 'Planificación legal'),
+      R('Tenencia responsable, culpar a la víctima', YT + 'HpjrxWTTE38', 'V'),
+      R('Episodio 1: El discurso de la tenencia responsable', SP + '2MOmqmGLOiAqgcrPr17Uy2', 'E'),
+      R('Episodio 13: Presiones corporativas', SP + '3sWGayIkcy7lNnSdE3FUKt', 'E'),
+      R('Episodio 14: No matarás', SP + '3WWO4tdVfl9b3Fapgl61nT', 'E')
+    ] },
+    { id: 'tecnica', titulo: 'Planificación técnica', web: W + 'manuales/tecnica/', desc: 'Ritmo de Campaña, castración temprana, TNR y otros aspectos técnicos del Programa.', items: [
+      R('Metodología Ritmo de Campaña', G + 'ritmo-campaña.pdf', 'L'),
+      tam(PROTOCOLO, 'Implementación del servicio'),
+      R('La castración temprana: El secreto mejor guardado de la medicina veterinaria', G + 'castracion-temprana.pdf', 'L'),
+      R('Censos, registros y microchip: un malgasto de recursos', G + 'censos.pdf', 'L'),
+      tam(TNR, 'Abordar situaciones urgentes'),
+      tam(MIENTRAS, 'Abordar situaciones urgentes'),
+      tam(PERPETUAR, 'Presiones corporativas y responsabilidad del Estado'),
+      R('Ritmo de Campaña en Almirante Brown', 'https://youtu.be/2PxXvWXo3ec', 'V'),
+      R('Servicios itinerantes', 'https://youtu.be/pgkx-HWaeHg', 'V'),
+      R('Censos y registros', YT + 'Zd3yHnaSeVE', 'V'),
+      R('Webinario: Castraciones a Ritmo de Campaña', YT + 'uNtcKdi01M8', 'V', { mat: DF + '1deMYt-Nfklu-cNFjB6kx8S5WN8yysZvu' }),
+      R('Videos de Ritmo de Campaña por etapa', DF + '1DFwWYag0spjwJHPGNvsADDnTxCfOGgen', 'C', { k: 'vid' }),
+      R('Castración a edad temprana', YT + 'Sfr8OqH0wYw', 'V', { mat: DF + '1jYGbi9VttZvW17N0WvSdldsFzdZ_nYfE' }),
+      R('Dr. Marvin Mackie: Castración a edad temprana, una guía práctica para veterinarios', DD + '1CrQEfBaETqXgs6MiVAVWejBZqyJ04IaF/view', 'V'),
+      R('Exposición: El Factor Felino', YT + '-3Zt0ovtkZo', 'V', { mat: DF + '11v7jrAfq2s-x8_t_TFFNpJJd5Q3CzRJ6' }),
+      R('Control de colonias ferales a través de TNR', YT + 'un-LZRQPczo', 'V', { mat: DF + '15HAxIT6qmqFKaQVSQkF_-zaLrrTIOeY0' }),
+      R('Episodio 2: Castrar a Ritmo de Campaña', SP + '54jQj6mfyeImEzZPBKybqk', 'E'),
+      R('Episodio 8: Castraciones tempranas', SP + '6FwSndKPoze61kU6xOLI7r', 'E'),
+      R('Episodio 11: T.N.R (atrapar, castrar y devolver)', SP + '4Ce8M8pE0pwtccsIWmMAwE', 'E')
+    ] },
+    { id: 'implementacion', titulo: 'Implementación del servicio', web: W + 'manuales/implementacion/', desc: 'Protocolos, planillas, contratos y modelos para poner en marcha el servicio municipal de castraciones.', items: [
+      tam(PROTOCOLO, 'Planificación técnica'),
+      R('Modelo de contrato de locación de servicios aplicable a todo el país', G + 'contrato-veterinarios.docx', 'D'),
+      R('Modelo de contrato de locación de servicios – Provincia de Santa Fe', G + 'contrato-veterinario.docx', 'D'),
+      R('Planilla administrativa y de consentimiento quirúrgico', G + 'planilla-consentimiento.docx', 'D'),
+      R('Cuaderno de quirófano', G + 'cuaderno-quirofano.pdf', 'L'),
+      R('Sugerencia de indicaciones de cuidados posoperatorios', G + 'cuidados-postoperatorio.doc', 'D'),
+      R('Modelo de receta para el posoperatorio', G + 'receta-postoperatorio.docx', 'D'),
+      R('Criterios de selección del veterinario para el servicio público (2022)', DD + '1k7zfmVlB2U2EYudOVFRCF-qdow9lXH8V/view', 'D')
+    ] },
+    { id: 'urgentes', titulo: 'Abordar situaciones urgentes', web: W + 'manuales/situaciones-urgentes/', desc: 'Medidas complementarias para actuar de inmediato mientras el Programa avanza.', items: [
+      tam(MIENTRAS, 'Planificación técnica'),
+      tam(TNR, 'Planificación técnica'),
+      R('Perros asilvestrados: Plan de trabajo ético y eficaz', G + 'jaurias-caninas.pdf', 'L'),
+      R('Problemática de lesiones producidas por perros en estado de agresividad: a un buen diagnóstico, la solución', G + 'estado-agresividad.pdf', 'L'),
+      R('Control de colonias ferales: nota para presentar al Ejecutivo', G + 'nota-gatos-ferales.docx', 'D'),
+      R('Factor preñez: nota para presentar al Ejecutivo', G + 'nota-prenadas.docx', 'D')
+    ] },
+    { id: 'difusion', titulo: 'Difusión del servicio', web: W + 'manuales/difusion/', desc: 'Recomendaciones y ejemplos para difundir el servicio municipal de castraciones.', items: [
+      R('Recomendaciones para la difusión del servicio de castraciones', G + 'recomendaciones-difusion.pdf', 'L'),
+      tam(CONVOC, 'Planificación del Programa')
+    ] },
+    { id: 'escuelas', titulo: 'Material para escuelas', web: W + 'manuales/escuelas/', desc: 'Materiales complementarios para charlas en escuelas, en la web de la Red.', items: [] }
+  ];
+
+  var BLOQUES = [
+    { soloVol: true, titulo: 'Formación de voluntarios', desc: 'Material para prepararse antes de presentar el Programa.', items: [
+      R('Herramientas legales para implementar y proteger los PEP (Talleres en Red)', DF + '1vSuutWfRWq7ygDoLgprg0oTBM9waPm8c', 'C'),
+      R('Desnaturalizar lo naturalizado (Dra. Marta Dobry)', DD + '1jQG5DJMbVG7fFJDxXk1nr3NkV_EKW4Pq/view', 'L'),
+      R('Colaboración o colaboracionismo', DD + '1TRaZohf7OEjkuLuQroMNn0BiLKmDqqo3/view', 'L'),
+      R('Servicio público o servicio para pobres', DD + '1XjL0Nxiu7kp6_cu0YTHefgtEpoD-L7wX/view', 'L'),
+      R('El arte de la palabra', DD + '1hhRlmey7_XCB0HZxv8Ttnnho7b2ixic5/view', 'L')
+    ] },
+    { titulo: 'La Red', desc: 'Para trabajar con la Red en un municipio.', items: [
+      R('Cómo acceder al asesoramiento de la Red', W + 'requisitos/', 'P'),
+      R('Presentación de la Red', G + 'presentacion-red.pdf', 'L')
+    ] },
+    { titulo: 'Explorar todo el material de la Red', desc: 'Archivo completo en Google Drive.', items: [
+      R('Biblioteca de la Red', DF + '0B0JcD8ceoy-AfktLX001WElYUWZ4MzloX2tURzRDMkpaWVQ3aFh5QXotOHk1d0JVWGd4aVE?resourcekey=0-4YicsIsjieIv8sAca0T0Lw', 'C'),
+      R('Seminario Web 2020', DF + '1wIx1otzmpSTACAV_3fCeHKYyzFZMEYRf', 'C'),
+      R('Talleres en Red', DF + '1-vY9HiE61WArHMSHWiwtfx06ArJrhDds', 'C')
+    ] }
+  ];
+
+  var EMPEZAR = {
+    voluntario: [
+      { r: SINTESIS, por: 'Qué es el Programa y cómo funciona.' },
+      { r: CARACT, por: 'Las seis características y la educación por inmersión.' },
+      { r: RAZONES, por: 'Los argumentos para presentar el Programa ante el municipio.' }
+    ],
+    funcionario: [
+      { r: SINTESIS, por: 'Qué es el Programa y cómo funciona.' },
+      { r: RAZONES, por: 'Por qué conviene implementarlo en el municipio.' },
+      { r: CASOS, por: 'Municipios que ya sancionaron la ordenanza.' }
+    ],
+    publico: [
+      { r: SINTESIS, por: 'Qué es el Programa y cómo funciona.' },
+      { r: VIDEDU, por: 'Cómo el servicio de castraciones también educa.' },
+      { r: EP4, por: 'El Programa explicado en un episodio del podcast.' }
+    ]
+  };
+  /* ======================= FIN DE LOS DATOS ======================= */
+
+  var FORMATOS = { L: 'Leer', V: 'Ver', E: 'Escuchar', D: 'Editable', P: 'Página', C: 'Carpeta', X: 'Planilla' };
+  var GRUPOS = [['doc', 'Para leer y descargar'], ['vid', 'Videos'], ['aud', 'Audios']];
+  var PERFILES_VALIDOS = ['voluntario', 'funcionario', 'publico'];
+
+  var params = new URLSearchParams(window.location.search);
+  var incrustada = params.get('origen') === 'asistente';
+  var perfilInicial = params.get('perfil');
+  if (PERFILES_VALIDOS.indexOf(perfilInicial) < 0) { perfilInicial = 'publico'; }
+  if (incrustada) { document.documentElement.classList.add('incrustada'); }
+
+  var estado = { perfil: perfilInicial, q: '', abiertos: {} };
+
+  function norm(s) { return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+  function tipo(r) { return r.k || (r.f === 'V' ? 'vid' : (r.f === 'E' ? 'aud' : 'doc')); }
+  function el(tag, clase, texto) {
+    var e = document.createElement(tag);
+    if (clase) { e.className = clase; }
+    if (texto != null) { e.textContent = texto; }
+    return e;
+  }
+  function enlace(url, clase, texto) {
+    var a = el('a', clase, texto);
+    a.href = url; a.target = '_blank'; a.rel = 'noopener';
+    return a;
+  }
+  function etiqueta(f) { return el('span', 'tag tag-' + f, FORMATOS[f]); }
+
+  function filaRecurso(r) {
+    var li = el('li');
+    li.appendChild(etiqueta(r.f));
+    var cuerpo = el('div', 'cuerpo');
+    cuerpo.appendChild(enlace(r.u, 'recurso', r.t));
+    if (r.tam) { cuerpo.appendChild(el('div', 'tambien', 'También en: ' + r.tam)); }
+    if (r.mat) {
+      var d = el('div');
+      d.appendChild(enlace(r.mat, 'materiales', 'Materiales de la capacitación ↗'));
+      cuerpo.appendChild(d);
+    }
+    li.appendChild(cuerpo);
+    return li;
+  }
+
+  function flecha() {
+    var NS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(NS, 'svg');
+    var atr = { 'aria-hidden': 'true', width: '18', height: '18', viewBox: '0 0 24 24', fill: 'none', stroke: '#6a6862', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+    for (var k in atr) { svg.setAttribute(k, atr[k]); }
+    var path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', 'M6 9l6 6 6-6');
+    svg.appendChild(path);
+    return svg;
+  }
+
+  function render() {
+    var nq = norm(estado.q.trim());
+    var buscando = nq.length > 0;
+    function pasa(r) { return !buscando || norm(r.t).indexOf(nq) >= 0; }
+
+    // Perfiles
+    var botones = document.querySelectorAll('.perfil');
+    for (var i = 0; i < botones.length; i++) {
+      botones[i].setAttribute('aria-pressed', botones[i].getAttribute('data-perfil') === estado.perfil ? 'true' : 'false');
+    }
+
+    // Empezar por acá
+    document.getElementById('seccion-empezar').classList.toggle('oculto', buscando);
+    var cont = document.getElementById('empezar');
+    cont.textContent = '';
+    EMPEZAR[estado.perfil].forEach(function (e) {
+      var a = enlace(e.r.u, 'tarjeta-empezar');
+      a.appendChild(etiqueta(e.r.f));
+      a.appendChild(el('span', 'titulo', e.r.t));
+      a.appendChild(el('span', 'por', e.por));
+      cont.appendChild(a);
+    });
+
+    // Temas
+    document.getElementById('t-lista').textContent = buscando ? 'Resultados' : 'Por tema';
+    var todosAbiertos = TEMAS.every(function (t) { return !!estado.abiertos[t.id]; });
+    var alternar = document.getElementById('alternar-todo');
+    alternar.classList.toggle('oculto', buscando);
+    alternar.textContent = todosAbiertos ? 'Cerrar todos' : 'Abrir todos';
+
+    var temas = document.getElementById('temas');
+    temas.textContent = '';
+    var hayTemas = false;
+    TEMAS.forEach(function (t) {
+      var its = t.items.filter(pasa);
+      if (buscando && its.length === 0) { return; }
+      hayTemas = true;
+      var abierto = buscando || !!estado.abiertos[t.id];
+      var n = t.items.length;
+      var cuenta = buscando ? (its.length === 1 ? '1 resultado' : its.length + ' resultados')
+                            : (n === 0 ? 'En la web' : (n === 1 ? '1 recurso' : n + ' recursos'));
+
+      var sec = el('section', 'tema');
+      var h3 = el('h3');
+      var boton = el('button', 'tema-boton');
+      boton.type = 'button';
+      boton.setAttribute('aria-expanded', abierto ? 'true' : 'false');
+      boton.setAttribute('aria-controls', 'tema-' + t.id);
+      boton.appendChild(el('span', 'nombre', t.titulo));
+      var c = el('span', 'cuenta', cuenta);
+      c.appendChild(flecha());
+      boton.appendChild(c);
+      boton.addEventListener('click', function () {
+        estado.abiertos[t.id] = !estado.abiertos[t.id];
+        render();
+      });
+      h3.appendChild(boton);
+      sec.appendChild(h3);
+
+      var cuerpo = el('div', 'tema-cuerpo');
+      cuerpo.id = 'tema-' + t.id;
+      if (!abierto) { cuerpo.classList.add('oculto'); }
+      cuerpo.appendChild(el('p', 'desc', t.desc));
+      cuerpo.appendChild(enlace(t.web, 'ver-web', 'Ver en la web de la Red ↗'));
+      GRUPOS.forEach(function (g) {
+        var delGrupo = its.filter(function (r) { return tipo(r) === g[0]; });
+        if (!delGrupo.length) { return; }
+        cuerpo.appendChild(el('h4', 'grupo', g[1]));
+        var ul = el('ul', 'lista');
+        delGrupo.forEach(function (r) { ul.appendChild(filaRecurso(r)); });
+        cuerpo.appendChild(ul);
+      });
+      sec.appendChild(cuerpo);
+      temas.appendChild(sec);
+    });
+
+    // Bloques finales
+    var bloques = document.getElementById('bloques');
+    bloques.textContent = '';
+    var hayBloques = false;
+    BLOQUES.forEach(function (b) {
+      if (b.soloVol && estado.perfil !== 'voluntario') { return; }
+      var its = b.items.filter(pasa);
+      if (buscando && its.length === 0) { return; }
+      hayBloques = true;
+      var sec = el('section', 'seccion bloque');
+      var fila = el('div');
+      fila.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:8px';
+      fila.appendChild(el('h2', null, b.titulo));
+      if (b.soloVol) { fila.appendChild(el('span', 'etiqueta-vol', 'Para voluntarios')); }
+      sec.appendChild(fila);
+      sec.appendChild(el('p', 'desc', b.desc));
+      var ul = el('ul', 'lista bloque-lista');
+      its.forEach(function (r) { ul.appendChild(filaRecurso(r)); });
+      sec.appendChild(ul);
+      bloques.appendChild(sec);
+    });
+
+    document.getElementById('sin-resultados').classList.toggle('oculto', !(buscando && !hayTemas && !hayBloques));
+  }
+
+  // Eventos
+  var botonesPerfil = document.querySelectorAll('.perfil');
+  for (var i = 0; i < botonesPerfil.length; i++) {
+    botonesPerfil[i].addEventListener('click', function (ev) {
+      estado.perfil = ev.currentTarget.getAttribute('data-perfil');
+      render();
+    });
+  }
+  document.getElementById('buscar').addEventListener('input', function (ev) {
+    estado.q = ev.target.value;
+    render();
+  });
+  document.getElementById('alternar-todo').addEventListener('click', function () {
+    var todos = TEMAS.every(function (t) { return !!estado.abiertos[t.id]; });
+    TEMAS.forEach(function (t) { estado.abiertos[t.id] = !todos; });
+    render();
+  });
+  document.getElementById('volver').addEventListener('click', function () {
+    // El asistente escucha este mensaje para cerrar el mapa y volver al chat.
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ tipo: 'cerrar-recursos' }, '*');
+    } else if (window.history.length > 1) {
+      window.history.back();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
